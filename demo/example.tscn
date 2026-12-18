@@ -214,8 +214,9 @@ _data = {
 &"movie": SubResource("Animation_m4nyn")
 }
 
-[node name="SDF Model" type="Node3D" unique_id=106236416]
+[node name="SDF Model" type="Node3D" unique_id=106236416 node_paths=PackedStringArray("bake_bounds")]
 script = ExtResource("1_0lxdi")
+bake_bounds = NodePath("SDFBounds")
 metadata/_custom_type_script = "uid://5l2bji52f2v6"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1045500052]
