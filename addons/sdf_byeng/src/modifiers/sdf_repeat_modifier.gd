@@ -28,6 +28,24 @@ func get_glsl_call(var_name: String, index: int) -> String:
 		var_name, var_name, index, float(count.x), float(count.y), float(count.z)
 	]
 
+func get_c_function() -> String:
+	return """void opRepeatCount(float p[3], const float c[3], const float n[3]) {
+	for (int i = 0; i < 3; i++) {
+		if (c[i] == 0.0f) continue;
+		float cnt = n[i] > 1.0f ? n[i] : 1.0f;
+		float half = (cnt - 1.0f) * 0.5f;
+		float id = roundf(p[i] / c[i] + half);
+		if (id < 0.0f) id = 0.0f;
+		if (id > cnt - 1.0f) id = cnt - 1.0f;
+		p[i] -= c[i] * (id - half);
+	}
+}"""
+
+func get_c_call(var_name: String, index: int) -> String:
+	return "opRepeatCount(%s, mod_data[%d], (const float[]){%f, %f, %f});" % [
+		var_name, index, float(count.x), float(count.y), float(count.z)
+	]
+
 func get_gizmo_lines() -> PackedVector3Array:
 	return PackedVector3Array([
 		Vector3.ZERO, Vector3(spacing.x, 0, 0),

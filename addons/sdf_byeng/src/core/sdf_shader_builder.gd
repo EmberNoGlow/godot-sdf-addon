@@ -26,6 +26,84 @@ struct SurfaceData {
 
 """
 
+const C_HEADER := """
+#include <math.h>
+#include <stdbool.h>
+#include <stddef.h>
+
+#ifdef __TINYC__
+    #define SDF_EXPORT
+#else
+    #ifdef __cplusplus
+        #define EXTERN_C extern "C"
+    #else
+        #define EXTERN_C
+    #endif
+
+    #ifdef _WIN32
+        #define SDF_EXPORT EXTERN_C __declspec(dllexport)
+    #else
+        #define SDF_EXPORT EXTERN_C __attribute__((visibility("default")))
+    #endif
+#endif
+
+typedef struct {
+	float dist;
+	int mat_a;
+	int mat_b;
+	float blend;
+} HitInfo;
+
+static inline void copy_vec3(const float src[3], float dst[3]) {
+	float x = src[0];
+	float y = src[1];
+	float z = src[2];
+
+	dst[0] = x;
+	dst[1] = y;
+	dst[2] = z;
+}
+
+static inline void transform_point(
+	const float m[16],
+	const float p[3],
+	float out[3]
+) {
+	float x = p[0];
+	float y = p[1];
+	float z = p[2];
+
+	out[0] = m[0] * x + m[4] * y + m[8] * z + m[12];
+	out[1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+	out[2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+}
+
+"""
+
+const C_MAP_FUNCTION := """
+SDF_EXPORT HitInfo map(
+	const float p[3],
+	const float (*inv_transforms)[16],
+	const float (*data)[4],
+	const float *smoothness,
+	const float (*grp_inv_transforms)[16],
+	const float (*grp_transforms)[16],
+	const float (*mod_data)[4],
+	const float (*mod_inv_transforms)[16],
+	const float (*mod_transforms)[16]
+) {
+	HitInfo res = {10000.0f, 0, 0, 0.0f};
+
+	float lp[3];
+	float d;
+	HitInfo cur;
+
+%s
+
+	return res;
+}
+"""
+
 const BASE_UNIFORMS := """uniform mat4 inv_transforms[%d];
 uniform vec4 data[%d];
 uniform float smoothness[%d];
@@ -111,6 +189,65 @@ HitInfo opIntersection(HitInfo d1, HitInfo d2) {
 	return (d1.dist > d2.dist) ? d1 : d2;
 }
 
+"""
+
+const C_BOOLEAN_LIBRARY := """
+HitInfo opSmoothUnion(HitInfo d1, HitInfo d2, float k) {
+	if (k <= 0.001f) return d1.dist < d2.dist ? d1 : d2;
+
+	float h = fminf(fmaxf(0.5f + 0.5f * (d2.dist - d1.dist) / k, 0.0f), 1.0f);
+	float dist = d2.dist * (1.0f - h) + d1.dist * h - k * h * (1.0f - h);
+
+	int ma = (h > 0.5f) ? d1.mat_a : d2.mat_a;
+	int mb = (h > 0.5f) ? d2.mat_a : d1.mat_a;
+	float b = (h > 0.5f) ? (1.0f - h) : h;
+
+	return (HitInfo){dist, ma, mb, b};
+}
+
+HitInfo opSmoothSubtraction(HitInfo d1, HitInfo d2, float k) {
+	if (k <= 0.001f) {
+		return -d1.dist > d2.dist
+			? (HitInfo){-d1.dist, d1.mat_a, d1.mat_b, d1.blend}
+			: d2;
+	}
+
+	float h = fminf(fmaxf(0.5f - 0.5f * (d2.dist + d1.dist) / k, 0.0f), 1.0f);
+	float dist = d2.dist * (1.0f - h) + (-d1.dist) * h + k * h * (1.0f - h);
+
+	int ma = (h > 0.5f) ? d1.mat_a : d2.mat_a;
+	int mb = (h > 0.5f) ? d2.mat_a : d1.mat_a;
+	float b = (h > 0.5f) ? (1.0f - h) : h;
+
+	return (HitInfo){dist, ma, mb, b};
+}
+
+HitInfo opSmoothIntersection(HitInfo d1, HitInfo d2, float k) {
+	if (k <= 0.001f) return d1.dist > d2.dist ? d1 : d2;
+
+	float h = fminf(fmaxf(0.5f - 0.5f * (d2.dist - d1.dist) / k, 0.0f), 1.0f);
+	float dist = d2.dist * (1.0f - h) + d1.dist * h + k * h * (1.0f - h);
+
+	int ma = (h > 0.5f) ? d1.mat_a : d2.mat_a;
+	int mb = (h > 0.5f) ? d2.mat_a : d1.mat_a;
+	float b = (h > 0.5f) ? (1.0f - h) : h;
+
+	return (HitInfo){dist, ma, mb, b};
+}
+
+HitInfo opUnion(HitInfo d1, HitInfo d2) {
+	return d1.dist < d2.dist ? d1 : d2;
+}
+
+HitInfo opSubtraction(HitInfo d1, HitInfo d2) {
+	return -d1.dist > d2.dist
+		? (HitInfo){-d1.dist, d1.mat_a, d1.mat_b, d1.blend}
+		: d2;
+}
+
+HitInfo opIntersection(HitInfo d1, HitInfo d2) {
+	return d1.dist > d2.dist ? d1 : d2;
+}
 """
 
 const TRIPLANAR_LIBRARY := """vec3 triplanarAlbedo(sampler2D tex, vec3 p, vec3 w, vec2 scale) {
@@ -295,26 +432,50 @@ var _smooth_count: int = 0
 var _group_count: int = 0
 var _modifier_count: int = 0
 var _body: String = ""
+var _is_c := false
 
+func _reset() -> void:
+	_body = ""
+	_is_c = false
 
-func build(is3dtex: bool, items: Array[Item], global_modifiers: Array[SDFModifier], materials: Array[SDFMaterial]) -> String:
+	_prim_count = 0
+	_smooth_count = 0
+	_group_count = 0
+	_modifier_count = 0
+
+	_shape_funcs.clear()
+	_modifier_funcs.clear()
+
+func build(
+	is3dtex: bool,
+	items: Array[Item],
+	global_modifiers: Array[SDFModifier],
+	materials: Array[SDFMaterial]
+) -> String:
+	_reset()
+
 	_items = items
 	_global_modifiers = global_modifiers
 	_materials = materials
+
 	var body := _build_map_body()
+
 	if body.is_empty():
 		return ""
-	
+
 	var shader_type := SHADER_TYPE_CANVAS if is3dtex else SHADER_TYPE_SPATIAL
-	var code := shader_type + SHADER_HEADER + _build_uniform_declarations() + "\n"
-	
+
+	var code := shader_type + SHADER_HEADER
+	code += _build_uniform_declarations() + "\n"
+
 	for fn_code in _shape_funcs.values():
 		code += fn_code + "\n\n"
+
 	for fn_code in _modifier_funcs.values():
 		code += fn_code + "\n\n"
-		
+
 	code += BOOLEAN_LIBRARY
-	
+
 	if is3dtex:
 		code += MAP_FUNCTION % body
 		code += TEX3D_FUNCTION
@@ -324,19 +485,56 @@ func build(is3dtex: bool, items: Array[Item], global_modifiers: Array[SDFModifie
 		code += MAP_FUNCTION % body
 		code += NORMAL_FUNCTION
 		code += FRAGMENT_FUNCTION
-		
+
 	return code
 
+func build_c(
+	items: Array[Item],
+	global_modifiers: Array[SDFModifier]
+) -> String:
+	_reset()
+
+	_items = items
+	_global_modifiers = global_modifiers
+	_is_c = true
+
+	var body := _build_map_body()
+
+	_is_c = false
+
+	if body.is_empty():
+		return ""
+
+	var code := C_HEADER
+
+	for fn_code in _shape_funcs.values():
+		code += fn_code + "\n\n"
+
+	for fn_code in _modifier_funcs.values():
+		code += fn_code + "\n\n"
+
+	code += C_BOOLEAN_LIBRARY
+	code += C_MAP_FUNCTION % body
+
+	return code
 
 func _build_map_body() -> String:
-	var dist_mult := _apply_modifiers("p", _global_modifiers)
-	var has_content := _build_block(_items, "p", "res")
+	var pos_var := "p_local" if _is_c else "p"
+
+	if _is_c:
+		_emit("float p_local[3];")
+		_emit("copy_vec3(p, p_local);")
+
+	var dist_mult := _apply_modifiers(pos_var, _global_modifiers)
+	var has_content := _build_block(_items, pos_var, "res")
+
 	if not has_content or _prim_count == 0:
 		return ""
+
 	if dist_mult < 0.999:
 		_emit("res.dist *= %f;" % dist_mult)
-	return _body
 
+	return _body
 
 func _build_block(items: Array[Item], pos_var: String, res_var: String) -> bool:
 	var has_content := false
@@ -356,13 +554,31 @@ func _build_block(items: Array[Item], pos_var: String, res_var: String) -> bool:
 
 func _build_primitive(item: Item, pos_var: String, res_var: String, smooth_idx: int, is_first: bool) -> void:
 	var prim: SDFPrimitive = item.node
-	_register_func(_shape_funcs, prim.get_script(), prim.get_glsl_function())
+
+	_register_func(
+		_shape_funcs,
+		prim.get_script(),
+		prim.get_c_function() if _is_c else prim.get_glsl_function()
+	)
+
 	var prim_idx := _prim_count
 	_prim_count += 1
-	_emit("lp = (inv_transforms[%d] * vec4(%s, 1.0)).xyz;" % [prim_idx, pos_var])
+
+	if _is_c:
+		_emit("transform_point(inv_transforms[%d], %s, lp);" % [prim_idx, pos_var])
+	else:
+		_emit("lp = (inv_transforms[%d] * vec4(%s, 1.0)).xyz;" % [prim_idx, pos_var])
+
 	var dist_mult := _apply_modifiers("lp", item.modifiers)
-	_emit("d = %s * %f;" % [prim.get_glsl_call(prim_idx), dist_mult])
-	_emit("cur = HitInfo(d, %d, %d, 0.0);" % [item.material_index, item.material_index])
+
+	var call := prim.get_c_call(prim_idx) if _is_c else prim.get_glsl_call(prim_idx)
+	_emit("d = %s * %f;" % [call, dist_mult])
+
+	if _is_c:
+		_emit("cur = (HitInfo){d, %d, %d, 0.0f};" % [item.material_index, item.material_index])
+	else:
+		_emit("cur = HitInfo(d, %d, %d, 0.0);" % [item.material_index, item.material_index])
+
 	_emit_boolean_op(res_var, "cur", prim.operation, prim.smoothness <= 0.001, smooth_idx, is_first)
 
 
@@ -372,17 +588,38 @@ func _build_group(item: Item, pos_var: String, res_var: String, smooth_idx: int,
 	_group_count += 1
 	var group_pos := "gp_%d" % group_idx
 	var group_res := "gres_%d" % group_idx
-	_emit("vec3 %s = %s;" % [group_pos, pos_var])
+
+	if _is_c:
+		_emit("float %s[3];" % group_pos)
+		_emit("copy_vec3(%s, %s);" % [pos_var, group_pos])
+	else:
+		_emit("vec3 %s = %s;" % [group_pos, pos_var])
+
 	var dist_mult := 1.0
 	if not item.modifiers.is_empty():
-		_emit("%s = (grp_inv_transforms[%d] * vec4(%s, 1.0)).xyz;" % [group_pos, group_idx, group_pos])
+		if _is_c:
+			_emit("transform_point(grp_inv_transforms[%d], %s, %s);" % [group_idx, group_pos, group_pos])
+		else:
+			_emit("%s = (grp_inv_transforms[%d] * vec4(%s, 1.0)).xyz;" % [group_pos, group_idx, group_pos])
+
 		dist_mult = _apply_modifiers(group_pos, item.modifiers)
-		_emit("%s = (grp_transforms[%d] * vec4(%s, 1.0)).xyz;" % [group_pos, group_idx, group_pos])
-	_emit("HitInfo %s = HitInfo(10000.0, 0, 0, 0.0);" % group_res)
+
+		if _is_c:
+			_emit("transform_point(grp_transforms[%d], %s, %s);" % [group_idx, group_pos, group_pos])
+		else:
+			_emit("%s = (grp_transforms[%d] * vec4(%s, 1.0)).xyz;" % [group_pos, group_idx, group_pos])
+
+	if _is_c:
+		_emit("HitInfo %s = {10000.0f, 0, 0, 0.0f};" % group_res)
+	else:
+		_emit("HitInfo %s = HitInfo(10000.0, 0, 0, 0.0);" % group_res)
+
 	if not _build_block(item.children, group_pos, group_res):
 		return false
+
 	if dist_mult < 0.999:
 		_emit("%s.dist *= %f;" % [group_res, dist_mult])
+
 	_emit_boolean_op(res_var, group_res, group.operation, group.smoothness <= 0.001, smooth_idx, is_first)
 	return true
 
@@ -390,12 +627,22 @@ func _build_group(item: Item, pos_var: String, res_var: String, smooth_idx: int,
 func _apply_modifiers(pos_var: String, modifiers: Array[SDFModifier]) -> float:
 	var dist_mult := 1.0
 	for m in modifiers:
-		_register_func(_modifier_funcs, m.get_script(), m.get_glsl_function())
+		_register_func(
+			_modifier_funcs,
+			m.get_script(),
+			m.get_c_function() if _is_c else m.get_glsl_function()
+		)
 		var mod_idx := _modifier_count
 		_modifier_count += 1
-		_emit("%s = (mod_inv_transforms[%d] * vec4(%s, 1.0)).xyz;" % [pos_var, mod_idx, pos_var])
-		_emit(m.get_glsl_call(pos_var, mod_idx))
-		_emit("%s = (mod_transforms[%d] * vec4(%s, 1.0)).xyz;" % [pos_var, mod_idx, pos_var])
+		if _is_c:
+			_emit("transform_point(mod_inv_transforms[%d], %s, %s);" % [mod_idx, pos_var, pos_var])
+		else:
+			_emit("%s = (mod_inv_transforms[%d] * vec4(%s, 1.0)).xyz;" % [pos_var, mod_idx, pos_var])
+		_emit(m.get_c_call(pos_var, mod_idx) if _is_c else m.get_glsl_call(pos_var, mod_idx))
+		if _is_c:
+			_emit("transform_point(mod_transforms[%d], %s, %s);" % [mod_idx, pos_var, pos_var])
+		else:
+			_emit("%s = (mod_transforms[%d] * vec4(%s, 1.0)).xyz;" % [pos_var, mod_idx, pos_var])
 		dist_mult *= m.get_distance_multiplier()
 	return dist_mult
 
@@ -404,16 +651,20 @@ func _emit_boolean_op(res_var: String, cur_var: String, operation: int, is_sharp
 	if is_first:
 		_emit("%s = %s;" % [res_var, cur_var])
 		return
+
 	if not BOOLEAN_OPS.has(operation):
 		return
+
 	var op: Dictionary = BOOLEAN_OPS[operation]
 	var left := cur_var if op.reversed else res_var
 	var right := res_var if op.reversed else cur_var
+
 	if is_sharp:
 		_emit("%s = %s(%s, %s);" % [res_var, op.sharp, left, right])
 	else:
-		_emit("%s = %s(%s, %s, smoothness[%d]);" % [res_var, op.smooth, left, right, smooth_idx])
-
+		_emit("%s = %s(%s, %s, smoothness[%d]);" % [
+			res_var, op.smooth, left, right, smooth_idx
+		])
 
 func _build_uniform_declarations() -> String:
 	var mat_count := maxi(1, _materials.size())

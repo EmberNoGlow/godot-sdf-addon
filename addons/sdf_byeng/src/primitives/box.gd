@@ -33,6 +33,20 @@ func get_glsl_function() -> String:
 func get_glsl_call(index: int) -> String:
 	return "sdRoundBox(lp, data[%d].xyz, data[%d].w)" % [index, index]
 
+func get_c_function() -> String:
+	return """float sdRoundBox(const float p[3], const float b[3], float r) {
+    float s = 0.0f, m = -1e9f;
+    for (int i = 0; i < 3; i++) {
+        float q = (p[i] < 0.0f ? -p[i] : p[i]) - b[i];
+        if (q > 0.0f) s += q * q;
+        if (q > m) m = q;
+    }
+    return sqrtf(s) + (m < 0.0f ? m : 0.0f) - r;
+}"""
+
+func get_c_call(index: int) -> String:
+	return "sdRoundBox(lp, data[%d], data[%d][3])" % [index, index]
+
 func get_gizmo_lines() -> PackedVector3Array:
 	var h := size * 0.5
 	var p000 := Vector3(-h.x, -h.y, -h.z)

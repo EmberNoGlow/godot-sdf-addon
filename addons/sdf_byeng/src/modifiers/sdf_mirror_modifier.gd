@@ -25,3 +25,17 @@ func get_glsl_call(var_name: String, index: int) -> String:
 		1.0 if mirror_z else 0.0,
 		index
 	]
+
+func get_c_function() -> String:
+	return """void opMirror(float p[3], int mask, const float off[3]) {
+	for (int i = 0; i < 3; i++) {
+		if (mask & (1 << i)) {
+			float d = p[i] - off[i];
+			p[i] = (d < 0.0f ? -d : d) + off[i];
+		}
+	}
+}"""
+
+func get_c_call(var_name: String, index: int) -> String:
+	var mask := (1 if mirror_x else 0) | (2 if mirror_y else 0) | (4 if mirror_z else 0)
+	return "opMirror(%s, %d, mod_data[%d]);" % [var_name, mask, index]

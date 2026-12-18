@@ -2,10 +2,11 @@
 class_name SDFModel
 extends Node3D
 
-@export_tool_button("Export", "Save") var export_sdf_scene = todo
-@export_tool_button("Bake mesh", "MeshItem") var bake_mesh = todo
-@export_tool_button("Bake 3D Texture", "ImageTexture3D") var bake_3d_tex_btn = bake_3d_texture
-@export_group("3D Texture Baking")
+@export_group("Debug Tools")
+@export var debug_res_dir : String = "res://addons/sdf_byeng/.dat"
+@export_tool_button("Export C", "Save") var export_c = debug_export_c_file
+@export_tool_button("Bake 3D Texture", "ImageTexture3D") var bake_3d_tex_btn = debug_bake_3d_texture
+@export_subgroup("3D Texture Baking")
 @export var bake_bounds: SDFBounds
 @export var bake_grid_size := Vector2i(8, 8)
 @export var bake_slice_resolution := Vector2i(64, 64)
@@ -258,7 +259,7 @@ class UniformBuffers:
 		material.set_shader_parameter("mat_albedos", albedos)
 		material.set_shader_parameter("mat_pbr", pbr)
 
-func bake_3d_texture() -> ImageTexture3D:
+func debug_bake_3d_texture() -> ImageTexture3D:
 	if not is_instance_valid(bake_bounds):
 		push_warning("SDFBounds node not specified on SDFModel")
 		return null
@@ -329,9 +330,57 @@ func bake_3d_texture() -> ImageTexture3D:
 		push_error("SDFModel ImageTexture3D: %s" % error_string(err))
 		return null
 
-	ResourceSaver.save(tex3d, "res://baked_sdf_3d.res")
-	atlas_image.save_png("res://baked_sdf_atlas.png")
+	var path := debug_res_dir+"/baked_sdf_atlas"
+
+	var dir := path.get_base_dir()
+
+	if not DirAccess.dir_exists_absolute(dir):
+		var derr := DirAccess.make_dir_recursive_absolute(dir)
+		if derr != OK:
+			push_error("Cannot create directory: " + dir)
+			return
+
+	ResourceSaver.save(tex3d, path+".res")
+	atlas_image.save_png(path+".png")
 	print("3D texture baked successfully. (%dx%dx%d)" % [
 		bake_slice_resolution.x, bake_slice_resolution.y, slices.size()
 	])
 	return tex3d
+
+func debug_export_c_file() -> void:
+	_materials = []
+	_material_indices = {}
+
+	var global_mods := _get_modifiers(self)
+	var items := _capture_items(self, Transform3D.IDENTITY, {})
+
+	if items.is_empty():
+		push_warning("SDFModel: No active primitives to export.")
+		return
+
+	var builder := SDFShaderBuilder.new()
+	var code := builder.build_c(items, global_mods)
+
+	if code.is_empty():
+		push_warning("SDFModel: Failed to generate C code.")
+		return
+
+	var path := debug_res_dir+"/generated.c"
+
+	var dir := path.get_base_dir()
+
+	if not DirAccess.dir_exists_absolute(dir):
+		var err := DirAccess.make_dir_recursive_absolute(dir)
+		if err != OK:
+			push_error("Cannot create directory: " + dir)
+			return
+
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("SDFModel: Cannot save C file: " + error_string(FileAccess.get_open_error()))
+		return
+
+	file.store_string(code)
+	file.close()
+
+	print("C code exported successfully: ", path)

@@ -19,5 +19,17 @@ func get_glsl_function() -> String:
 func get_glsl_call(var_name: String, index: int) -> String:
 	return "%s = opTwist(%s, mod_data[%d].x);" % [var_name, var_name, index]
 
+func get_c_function() -> String:
+	return """void opTwist(float p[3], float k) {
+	float c = cosf(k * p[1]);
+	float s = sinf(k * p[1]);
+	float x = p[0], z = p[2];
+	p[0] = c * x + s * z;
+	p[2] = -s * x + c * z;
+}"""
+
+func get_c_call(var_name: String, index: int) -> String:
+	return "opTwist(%s, mod_data[%d][0]);" % [var_name, index]
+
 func get_distance_multiplier() -> float:
 	return clamp(1.0 / (1.0 + abs(strength) * 0.5), 0.2, 1.0)

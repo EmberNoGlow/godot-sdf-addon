@@ -24,6 +24,15 @@ func get_glsl_function() -> String:
 func get_glsl_call(index: int) -> String:
 	return "sdTorus(lp, data[%d].xy)" % index
 
+func get_c_function() -> String:
+	return """float sdTorus(const float p[3], const float t[2]) {
+	float qx = sqrtf(p[0]*p[0] + p[2]*p[2]) - t[0];
+	return sqrtf(qx*qx + p[1]*p[1]) - t[1];
+}"""
+
+func get_c_call(index: int) -> String:
+	return "sdTorus(lp, data[%d])" % index
+
 func get_gizmo_lines() -> PackedVector3Array:
 	var lines := PackedVector3Array()
 	var segments := 32

@@ -11,6 +11,12 @@ func get_glsl_function() -> String:
 func get_glsl_call(var_name: String, index: int) -> String:
 	return var_name
 
+func get_c_function() -> String:
+	return ""
+
+func get_c_call(var_name: String, index: int) -> String:
+	return var_name
+
 func get_distance_multiplier() -> float:
 	return 1.0
 

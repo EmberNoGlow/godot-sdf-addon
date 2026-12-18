@@ -21,6 +21,12 @@ func get_glsl_function() -> String:
 func get_glsl_call(index: int) -> String:
 	return "1000.0"
 
+func get_c_function() -> String:
+	return ""
+
+func get_c_call(index: int) -> String:
+	return "1000.0"
+
 func get_gizmo_lines() -> PackedVector3Array:
 	return PackedVector3Array()
 
