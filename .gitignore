@@ -1,7 +1,33 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+*.translation
 
-# Other
+# Specified
+addons/sdf_byeng/.dat/
+
+# Compiled
+*.o
+*.obj
+*.a
+*.lib
+*.exp
+*.pdb
+*.ilk
+
+# Libs
+*.dll
+*.so
+*.dylib
+
+# Sys and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Media
 *.mp4
 *.avi
