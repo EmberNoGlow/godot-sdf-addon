@@ -1,4 +1,4 @@
-[submodule "tinycc"]
+[submodule "thirdparty/tinycc"]
 	path = thirdparty/tinycc
 	url = https://github.com/tinycc/tinycc
 	branch = mob
