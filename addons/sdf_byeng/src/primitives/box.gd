@@ -83,9 +83,27 @@ func get_handle_property(handle_id: int) -> StringName:
 
 func set_handle_from_ray(handle_id: int, local_from: Vector3, local_dir: Vector3) -> void:
 	var axis_index := handle_id / 2
+	var sign_dir := 1.0 if (handle_id % 2 == 0) else -1.0
+	
 	var axis := Vector3.ZERO
 	axis[axis_index] = 1.0
+	
 	var dist := _project_ray_on_axis(axis, local_from, local_dir, true)
 	var new_size := size
-	new_size[axis_index] = abs(dist) * 2.0
-	size = new_size
+	
+	if Input.is_key_pressed(KEY_ALT):
+		new_size[axis_index] = absf(dist) * 2.0
+		size = new_size
+	else:
+		var old_val := size[axis_index]
+		var opposite_edge := -sign_dir * (old_val * 0.5)
+		
+		var new_val := maxf(0.05, (dist - opposite_edge) * sign_dir)
+		var delta := new_val - old_val
+		
+		new_size[axis_index] = new_val
+		size = new_size
+		
+		var offset := Vector3.ZERO
+		offset[axis_index] = sign_dir * (delta * 0.5)
+		translate_object_local(offset)

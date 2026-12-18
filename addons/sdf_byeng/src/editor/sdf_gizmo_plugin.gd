@@ -36,7 +36,10 @@ func _get_handle_name(gizmo: EditorNode3DGizmo, handle_id: int, secondary: bool)
 func _get_handle_value(gizmo: EditorNode3DGizmo, handle_id: int, secondary: bool) -> Variant:
 	var node := gizmo.get_node_3d()
 	var prop: StringName = node.get_handle_property(handle_id)
-	return node.get(prop) if prop != &"" else null
+	return {
+		"value": node.get(prop) if prop != &"" else null,
+		"position": node.position
+	}
 
 
 func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, secondary: bool, camera: Camera3D, screen_pos: Vector2) -> void:
@@ -49,18 +52,25 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, secondary: bool, came
 	node.set_handle_from_ray(handle_id, local_from, local_dir)
 
 
+
 func _commit_handle(gizmo: EditorNode3DGizmo, handle_id: int, secondary: bool, restore: Variant, cancel: bool) -> void:
 	var node := gizmo.get_node_3d()
 	var prop: StringName = node.get_handle_property(handle_id)
 	if prop == &"":
 		return
 
-	var undo_redo := EditorInterface.get_editor_undo_redo()
+	var old_value: Variant = restore["value"]
+	var old_position: Vector3 = restore["position"]
+
 	if cancel:
-		node.set(prop, restore)
+		node.set(prop, old_value)
+		node.position = old_position
 		return
 
+	var undo_redo := EditorInterface.get_editor_undo_redo()
 	undo_redo.create_action("Change SDF Property")
 	undo_redo.add_do_property(node, prop, node.get(prop))
-	undo_redo.add_undo_property(node, prop, restore)
+	undo_redo.add_do_property(node, &"position", node.position)
+	undo_redo.add_undo_property(node, prop, old_value)
+	undo_redo.add_undo_property(node, &"position", old_position)
 	undo_redo.commit_action()
