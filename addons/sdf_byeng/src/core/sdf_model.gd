@@ -501,7 +501,8 @@ func bake_sdf_mesh() -> void:
 	
 	export_c_file()
 	
-	var bin_path: String = ProjectSettings.globalize_path("res://addons/sdf_byeng/bin/iso2m")
+	var bin_name := "iso2m.exe" if OS.get_name() == "Windows" else "iso2m"
+	var bin_path: String = ProjectSettings.globalize_path("res://addons/sdf_byeng/bin/" + bin_name)
 	
 	_bake_thread = Thread.new()
 	_bake_thread.start(_run_mesher_in_thread.bind(bin_path))
