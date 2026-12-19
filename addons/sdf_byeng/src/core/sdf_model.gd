@@ -2,15 +2,16 @@
 class_name SDFModel
 extends Node3D
 
+@export_tool_button("Export to OBJ", "GeometryInstance3D") var export_mesh = bake_sdf_mesh
+
+@export var bake_bounds: SDFBounds
+
 @export_group("Debug Tools")
-@export var debug_res_dir : String = "res://addons/sdf_byeng/.dat"
-@export_tool_button("Export C", "Save") var export_c = debug_export_c_file
+@export_tool_button("Export C", "Save") var export_c = export_c_file
 @export_tool_button("Bake 3D Texture", "ImageTexture3D") var bake_3d_tex_btn = debug_bake_3d_texture
 @export_subgroup("3D Texture Baking")
-@export var bake_bounds: SDFBounds
 @export var bake_grid_size := Vector2i(8, 8)
 @export var bake_slice_resolution := Vector2i(64, 64)
-
 
 var _mesh_instance: MeshInstance3D
 var _material: ShaderMaterial
@@ -20,6 +21,7 @@ var _material_indices: Dictionary = {}
 var _last_structure_hash: int = -1
 var _last_params_hash: int = -1
 
+const export_res_dir : String = "res://addons/sdf_byeng/data"
 
 func todo() -> void:
 	print("makeme")
@@ -225,6 +227,19 @@ class UniformBuffers:
 	var mod_inv_transforms: Array[Transform3D] = []
 	var mod_transforms: Array[Transform3D] = []
 
+	var bounds_transform: Transform3D = Transform3D.IDENTITY
+	var bounds_size: Vector3 = Vector3.ONE
+	var has_bounds: bool = false
+
+	func set_bounds(bounds: SDFBounds) -> void:
+		if not is_instance_valid(bounds):
+			has_bounds = false
+			return
+
+		bounds_transform = bounds.global_transform
+		bounds_size = bounds.bounds_size
+		has_bounds = true
+
 	func add_modifier(modifier: SDFModifier) -> void:
 		mod_data.append(modifier.get_size_data())
 		mod_inv_transforms.append(modifier.transform.affine_inverse())
@@ -258,6 +273,61 @@ class UniformBuffers:
 					material.set_shader_parameter(channel.sampler % i, texture)
 		material.set_shader_parameter("mat_albedos", albedos)
 		material.set_shader_parameter("mat_pbr", pbr)
+
+	func save_to_file(path: String) -> void:
+		var data := {
+			"inv_transforms": _flatten_transforms(prim_inv_transforms),
+			"data": _flatten_vectors(prim_data),
+			"smoothness": smoothness,
+
+			"grp_inv_transforms": _flatten_transforms(group_inv_transforms),
+			"grp_transforms": _flatten_transforms(group_transforms),
+
+			"mod_data": _flatten_vectors(mod_data),
+			"mod_inv_transforms": _flatten_transforms(mod_inv_transforms),
+			"mod_transforms": _flatten_transforms(mod_transforms),
+		
+			"bounds": {
+				"transform": _flatten_transforms([bounds_transform]),
+				"size": [
+					bounds_size.x,
+					bounds_size.y,
+					bounds_size.z
+				],
+				"enabled": has_bounds
+			},
+		}
+
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			push_error("Cannot save SDF parameters")
+			return
+
+		file.store_string(JSON.stringify(data))
+		file.close()
+
+
+	func _flatten_vectors(values: Array[Vector4]) -> Array:
+		var result := []
+		for v in values:
+			result.append_array([v.x, v.y, v.z, v.w])
+		return result
+
+
+	func _flatten_transforms(values: Array[Transform3D]) -> Array:
+		var result := []
+		for t in values:
+			var b := t.basis
+			var o := t.origin
+
+			result.append_array([
+				b.x.x, b.x.y, b.x.z, 0.0,
+				b.y.x, b.y.y, b.y.z, 0.0,
+				b.z.x, b.z.y, b.z.z, 0.0,
+				o.x, o.y, o.z, 1.0
+			])
+
+		return result
 
 func debug_bake_3d_texture() -> ImageTexture3D:
 	if not is_instance_valid(bake_bounds):
@@ -330,7 +400,7 @@ func debug_bake_3d_texture() -> ImageTexture3D:
 		push_error("SDFModel ImageTexture3D: %s" % error_string(err))
 		return null
 
-	var path := debug_res_dir+"/baked_sdf_atlas"
+	var path : String = export_res_dir+"/baked_sdf_atlas"
 
 	var dir := path.get_base_dir()
 
@@ -347,7 +417,7 @@ func debug_bake_3d_texture() -> ImageTexture3D:
 	])
 	return tex3d
 
-func debug_export_c_file() -> void:
+func export_c_file() -> void:
 	_materials = []
 	_material_indices = {}
 
@@ -365,7 +435,7 @@ func debug_export_c_file() -> void:
 		push_warning("SDFModel: Failed to generate C code.")
 		return
 
-	var path := debug_res_dir+"/generated.c"
+	var path : String = export_res_dir+"/generated.c"
 
 	var dir := path.get_base_dir()
 
@@ -384,3 +454,34 @@ func debug_export_c_file() -> void:
 	file.close()
 
 	print("C code exported successfully: ", path)
+
+	var buffers := UniformBuffers.new()
+
+	for m in global_mods:
+		buffers.add_modifier(m)
+
+	_collect_uniforms(items, buffers)
+
+	buffers.set_bounds(bake_bounds)
+	buffers.save_to_file(export_res_dir + "/generated.json")
+
+func bake_sdf_mesh() -> void:
+	var bin_path : String = ProjectSettings.globalize_path("res://addons/sdf_byeng/bin/iso2m")
+	var obj_path : String = export_res_dir + "/exported.obj"
+	
+	if OS.get_name() == "Linux":
+		OS.execute("chmod", ["+x", bin_path])
+	
+	export_c_file()
+	
+	var output := []
+	var exit_code := OS.execute(bin_path, [], output, true)
+	
+	if exit_code != 0:
+		push_error("SDF Mesher failed:\n" + "\n".join(output))
+		return
+	
+	print("\n".join(output))
+	
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().scan()
