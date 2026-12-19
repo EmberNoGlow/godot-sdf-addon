@@ -21,7 +21,12 @@ var _material_indices: Dictionary = {}
 var _last_structure_hash: int = -1
 var _last_params_hash: int = -1
 
+var is_baking: bool = false
+var _bake_thread: Thread
+
 const export_res_dir : String = "res://addons/sdf_byeng/data"
+
+signal baking_state_changed(is_baking: bool)
 
 func todo() -> void:
 	print("makeme")
@@ -465,22 +470,44 @@ func export_c_file() -> void:
 	buffers.set_bounds(bake_bounds)
 	buffers.save_to_file(export_res_dir + "/generated.json")
 
+
 func bake_sdf_mesh() -> void:
-	var bin_path : String = ProjectSettings.globalize_path("res://addons/sdf_byeng/bin/iso2m")
-	var obj_path : String = export_res_dir + "/exported.obj"
+	if is_baking:
+		return
 	
-	if OS.get_name() == "Linux":
-		OS.execute("chmod", ["+x", bin_path])
+	is_baking = true
+	baking_state_changed.emit(true)
 	
 	export_c_file()
 	
+	var bin_path: String = ProjectSettings.globalize_path("res://addons/sdf_byeng/bin/iso2m")
+	
+	_bake_thread = Thread.new()
+	_bake_thread.start(_run_mesher_in_thread.bind(bin_path))
+
+
+func _run_mesher_in_thread(bin_path: String) -> void:
+	if OS.get_name() == "Linux":
+		OS.execute("chmod", ["+x", bin_path])
+		
 	var output := []
 	var exit_code := OS.execute(bin_path, [], output, true)
 	
+	_on_bake_finished.call_deferred(exit_code, output)
+
+
+func _on_bake_finished(exit_code: int, output: Array) -> void:
+	if _bake_thread != null:
+		_bake_thread.wait_to_finish()
+		_bake_thread = null
+		
+	is_baking = false
+	baking_state_changed.emit(false)
+		
 	if exit_code != 0:
 		push_error("SDF Mesher failed:\n" + "\n".join(output))
 		return
-	
+		
 	print("\n".join(output))
 	
 	if Engine.is_editor_hint():
