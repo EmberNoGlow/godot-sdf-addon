@@ -2,25 +2,17 @@
 .godot/
 /android/
 *.translation
+export.cfg
+export_presets.cfg
 
 # Specified
-addons/sdf_byeng/.dat/
-
-# Compiled
-*.o
-*.obj
-*.a
-*.lib
-*.exp
-*.pdb
-*.ilk
-
-# Libs
-*.dll
-*.so
-*.dylib
+addons/sdf_byeng/data/
+addons/sdf_byeng/bin/
+addons/sdf_byeng/include/
+addons/sdf_byeng/runtime/
 
 # Sys and IDE
+nimcache/
 .DS_Store
 Thumbs.db
 .vscode/
