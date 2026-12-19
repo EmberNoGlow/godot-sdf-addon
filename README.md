@@ -4,68 +4,55 @@ Work in progress 🔥
 
 ## Building
 
-The addon works without prebuilt TinyCC binaries. However, SDF-to-Mesh export will be unavailable until the native library is built.
+Exporting an SDF scene to a 3D texture works out of the box. However, to export an SDF to a mesh, you need to build the TinyCC runtime environment and the mesh generator binary (`iso2m`), which is written in the Nim.
 
 First, make sure submodules are initialized:
+
 ```bash
 git submodule update --init --recursive
 ```
 
-<details>
-<summary><strong><b>TinyCC</b> (Click to expand)</strong></summary>
+### Requirements
+
+| Target | Dependencies |
+| :--- | :--- |
+| Common | `make` and [`nim`](https://nim-lang.org/install.html) (2.0+) |
+| Linux | `gcc` |
+| Linux Cross-compile | `x86_64-w64-mingw32-gcc`, `x86_64-w64-mingw32-ar` |
+| Windows | MinGW-w64 (`gcc`, `ar`), `mingw32-make` |
 
 ### Linux
 
-**Linux shared library (.so)**:
+From the project root, run:
 
 ```bash
-mkdir -p addons/sdf_byeng/bin /tmp/tcc_build
-touch /tmp/tcc_build/config.h
-
-gcc -shared -fPIC -O2 -DONE_SOURCE=1 -DTCC_VERSION=\"0.9.28\" \
-  -I/tmp/tcc_build -Ithirdparty/tinycc thirdparty/tinycc/libtcc.c \
-  -o addons/sdf_byeng/bin/libtcc.so -ldl -lpthread -lm
-
-rm -rf /tmp/tcc_build
+make
 ```
 
-**Windows DLL - cross-compiling from Linux**:
+This builds `libtcc.so`, standalone runtime headers in `addons/sdf_byeng/runtime/`, and the `iso2m` binary in `addons/sdf_byeng/bin/`.
+
+### Windows (Cross-compile from Linux)
+
 ```bash
-mkdir -p addons/sdf_byeng/bin /tmp/tcc_build
-touch /tmp/tcc_build/config.h
-
-x86_64-w64-mingw32-gcc -shared -O2 \
-  -DONE_SOURCE=1 -DLIBTCC_AS_DLL -DTCC_VERSION=\"0.9.28\" \
-  -I/tmp/tcc_build -Ithirdparty/tinycc \
-  thirdparty/tinycc/libtcc.c \
-  -o addons/sdf_byeng/bin/libtcc.dll
-
-rm -rf /tmp/tcc_build
+make windows
 ```
 
-Make sure `x86_64-w64-mingw32-gcc` is installed.
+This builds `libtcc.dll`, Windows runtime libraries, and `iso2m.exe` in `addons/sdf_byeng/bin/`.
 
 ### Windows
 
-Requires MinGW-w64.
-
-Run in PowerShell from the project root:
+Ensure that `nim` is in your `PATH`.
 
 ```powershell
-New-Item -ItemType Directory -Force addons/sdf_byeng/bin, $env:TEMP/tcc_build | Out-Null
-New-Item -ItemType File -Force $env:TEMP/tcc_build/config.h | Out-Null
-
-gcc -shared -O2 -DONE_SOURCE=1 -DLIBTCC_AS_DLL -DTCC_VERSION=\"0.9.28\" `
-  -I"\$env:TEMP/tcc_build" -Ithirdparty/tinycc `
-  thirdparty/tinycc/libtcc.c `
-  -o addons/sdf_byeng/bin/libtcc.dll
-
-Remove-Item -Recurse -Force \$env:TEMP/tcc_build
+mingw32-make windows CC=gcc MINGW_CC=gcc MINGW_AR=ar BUILD_TMP="$env:TEMP/tcc_build"
 ```
 
-Make sure MinGW-w64 GCC is available in your PATH.
+### Other `make` targets
 
-</details>
+* `make tinycc-linux` / `make tinycc-win` - build only the TinyCC runtime
+* `make iso2m-linux` / `make iso2m-win` - build only the `iso2m` mesher
+* `make clean` - remove compiled `iso2m` binaries
+* `make clean-all` - remove all generated `bin/`, `include/`, and `runtime/` dirs
 
 ## License
 
