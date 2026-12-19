@@ -75,6 +75,48 @@ proc loadBounds(path: string): SDFBounds =
     size[2].getFloat().float32
   )
 
+proc loadSettings(path: string, worldBounds: tuple[minBounds: Vec3, maxBounds: Vec3]): tuple[dc: DCSettings, elastic: ElasticSettings] =
+  let root = parseFile(path)
+  let cfg = root.getOrDefault("settings")
+
+  if cfg.isNil:
+    result.dc = DCSettings(
+      resolution: 128,
+      minBounds: worldBounds.minBounds,
+      maxBounds: worldBounds.maxBounds,
+      bisectionIterations: 16,
+      gradientEpsilon: 0.0001'f32,
+      qefRegularization: 0.000001
+    )
+    result.elastic = ElasticSettings(
+      iterations: 8,
+      relaxation: 0.25'f32,
+      gradientEpsilon: 0.0001'f32,
+      projectionIterations: 2,
+      featureCos: 0.75'f32,
+      featureScale: 0.05'f32
+    )
+    return
+
+  result.dc = DCSettings(
+    resolution: cfg{"resolution"}.getInt(128),
+    minBounds: worldBounds.minBounds,
+    maxBounds: worldBounds.maxBounds,
+    bisectionIterations: cfg{"bisection_iterations"}.getInt(16),
+    gradientEpsilon: cfg{"gradient_epsilon"}.getFloat(0.0001).float32,
+    qefRegularization: cfg{"qef_regularization"}.getFloat(0.000001)
+  )
+
+  result.elastic = ElasticSettings(
+    iterations: cfg{"elastic_iterations"}.getInt(8),
+    relaxation: cfg{"elastic_relaxation"}.getFloat(0.25).float32,
+    gradientEpsilon: cfg{"gradient_epsilon"}.getFloat(0.0001).float32,
+    projectionIterations: cfg{"projection_iterations"}.getInt(2),
+    featureCos: cfg{"feature_cos"}.getFloat(0.75).float32,
+    featureScale: cfg{"feature_scale"}.getFloat(0.05).float32
+  )
+
+
 # GODOT SDF -> NIM SDF CALLBACK
 
 proc sceneSdf*(p: Vec3): float32 =
@@ -158,27 +200,7 @@ when isMainModule:
 
     let worldBounds = calculateWorldBounds(sdfBounds)
 
-    let settings = DCSettings(
-      resolution: 128,
-
-      minBounds: worldBounds.minBounds,
-      maxBounds: worldBounds.maxBounds,
-
-      bisectionIterations: 16,
-      gradientEpsilon: 0.0001'f32,
-      qefRegularization: 0.000001
-    )
-
-    # ELASTIC SETTINGS
-
-    let elasticSettings = ElasticSettings(
-      iterations: 8,
-      relaxation: 0.25'f32,
-      gradientEpsilon: 0.0001'f32,
-      projectionIterations: 2,
-      featureCos: 0.75'f32,
-      featureScale: 0.05'f32
-    )
+    let (settings, elasticSettings) = loadSettings(JSON_PATH, worldBounds)
 
     # DUAL CONTOURING
 

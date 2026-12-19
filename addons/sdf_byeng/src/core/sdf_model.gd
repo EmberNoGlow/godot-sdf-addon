@@ -6,6 +6,20 @@ extends Node3D
 
 @export var bake_bounds: SDFBounds
 
+@export_category("Dual Contouring")
+@export_range(16, 512, 8) var resolution: int = 64
+@export_range(1, 64, 1) var bisection_iterations: int = 16
+@export_range(0.000001, 0.1, 0.000001) var gradient_epsilon: float = 0.0001
+@export_range(0.0000001, 0.01, 0.0000001) var qef_regularization: float = 0.000001
+
+@export_category("Elastic Relaxation")
+@export_range(0, 64, 1) var elastic_iterations: int = 8
+@export_range(0.0, 1.0, 0.01) var elastic_relaxation: float = 0.25
+@export_range(0, 16, 1) var projection_iterations: int = 2
+@export_range(0.0, 1.0, 0.01) var feature_cos: float = 0.75
+@export_range(0.0, 1.0, 0.005) var feature_scale: float = 0.05
+
+
 @export_group("Debug Tools")
 @export_tool_button("Export C", "Save") var export_c = export_c_file
 @export_tool_button("Bake 3D Texture", "ImageTexture3D") var bake_3d_tex_btn = debug_bake_3d_texture
@@ -27,10 +41,6 @@ var _bake_thread: Thread
 const export_res_dir : String = "res://addons/sdf_byeng/data"
 
 signal baking_state_changed(is_baking: bool)
-
-func todo() -> void:
-	print("makeme")
-
 
 func _enter_tree() -> void:
 	if not is_instance_valid(_default_material):
@@ -279,7 +289,7 @@ class UniformBuffers:
 		material.set_shader_parameter("mat_albedos", albedos)
 		material.set_shader_parameter("mat_pbr", pbr)
 
-	func save_to_file(path: String) -> void:
+	func save_to_file(path: String, settings: Dictionary = {}) -> void:
 		var data := {
 			"inv_transforms": _flatten_transforms(prim_inv_transforms),
 			"data": _flatten_vectors(prim_data),
@@ -301,6 +311,8 @@ class UniformBuffers:
 				],
 				"enabled": has_bounds
 			},
+			
+			"settings": settings
 		}
 
 		var file := FileAccess.open(path, FileAccess.WRITE)
@@ -468,8 +480,17 @@ func export_c_file() -> void:
 	_collect_uniforms(items, buffers)
 
 	buffers.set_bounds(bake_bounds)
-	buffers.save_to_file(export_res_dir + "/generated.json")
-
+	buffers.save_to_file(export_res_dir + "/generated.json", {
+		"resolution": resolution,
+		"bisection_iterations": bisection_iterations,
+		"gradient_epsilon": gradient_epsilon,
+		"qef_regularization": qef_regularization,
+		"elastic_iterations": elastic_iterations,
+		"elastic_relaxation": elastic_relaxation,
+		"projection_iterations": projection_iterations,
+		"feature_cos": feature_cos,
+		"feature_scale": feature_scale
+	})
 
 func bake_sdf_mesh() -> void:
 	if is_baking:
