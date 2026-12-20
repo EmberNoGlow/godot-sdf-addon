@@ -1,8 +1,52 @@
-# SDF Addon for Godot 4x
+# SDF Addon for Godot 4.4+
 
-Work in progress 🔥
+A real-time SDF modeling addon for Godot 4. Create and edit 3D shapes directly in the editor using mathematical functions.
 
-## Building
+Work in progress. Bugs and missing features are possible. If you find a bug, please report it in [Issues](https://github.com/EmberNoGlow/godot-sdf-addon/issues). Contributions are welcome!
+
+## Download
+
+Download the latest version from [Releases](https://github.com/EmberNoGlow/godot-sdf-addon/releases).
+
+The archive already includes all required binaries (currently available for Windows and Linux only). All binaries are built for the x86_64 architecture.
+
+I haven't figured out how to build the macOS binaries yet, so any help with that would be greatly appreciated.
+
+---
+
+## Usage
+
+Every SDF scene starts with an `SDFModel` node. It acts as the root of your SDF scene and handles rendering the resulting geometry using a built-in shader.
+
+Add SDF primitives as children of `SDFModel` to start building your model. Available primitives include: `SDFBox`, `SDFSphere`, `SDFTorus` and others.
+
+For an example, check out `demo.tscn`.
+
+### Boolean Operations
+Each primitive supports three boolean operations:
+
+- **Union**
+- **Subtraction**
+- **Intersection**
+
+You can also adjust the *blending smoothness*.
+
+### Groups
+Use `SDFGroup` to organize your geometry into groups.
+
+### Modifiers
+Modifiers can be added as children of SDF nodes.
+
+Available modifiers:
+
+- **Repeat**
+- **Twist**
+- **Mirror**
+- And much more in the future!
+
+---
+
+## Building from source
 
 Exporting an SDF scene to a 3D texture works out of the box. However, to export an SDF to a mesh, you need to build the TinyCC runtime environment and the mesh generator binary (`iso2m`), which is written in the Nim.
 
