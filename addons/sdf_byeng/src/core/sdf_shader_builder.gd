@@ -191,6 +191,30 @@ HitInfo opIntersection(HitInfo d1, HitInfo d2) {
 
 """
 
+const COMMON_FUNC_LIBRARY = """float opExtrude(float d, vec3 p, float h) {
+	vec2 w = vec2(d, abs(p.z) - h);
+	return min(max(w.x, w.y), 0.0) + length(max(w, 0.0));
+}
+vec3 opRevolution(vec3 p, float o) {
+	return vec3(length(p.xz) - o, p.y, 0.0);
+}"""
+
+const COMMON_FUNC_C_LIBRARY = """float opExtrude(float d, const float p[3], float h) {
+	float wx = d;
+	float wy = fabsf(p[2]) - h;
+	float max_w = wx > wy ? wx : wy;
+	float inside = max_w < 0.0f ? max_w : 0.0f;
+	float cx = wx > 0.0f ? wx : 0.0f;
+	float cy = wy > 0.0f ? wy : 0.0f;
+	float outside = sqrtf(cx * cx + cy * cy);
+	return inside + outside;
+}
+void opRevolution(const float p[3], float o, float out_p[3]) {
+	out_p[0] = sqrtf(p[0]*p[0] + p[2]*p[2]) - o;
+	out_p[1] = p[1];
+	out_p[2] = 0.0f;
+}"""
+
 const C_BOOLEAN_LIBRARY := """
 HitInfo opSmoothUnion(HitInfo d1, HitInfo d2, float k) {
 	if (k <= 0.001f) return d1.dist < d2.dist ? d1 : d2;
@@ -475,6 +499,7 @@ func build(
 		code += fn_code + "\n\n"
 
 	code += BOOLEAN_LIBRARY
+	code += COMMON_FUNC_LIBRARY
 
 	if is3dtex:
 		code += MAP_FUNCTION % body
@@ -514,6 +539,7 @@ func build_c(
 		code += fn_code + "\n\n"
 
 	code += C_BOOLEAN_LIBRARY
+	code += COMMON_FUNC_C_LIBRARY
 	code += C_MAP_FUNCTION % body
 
 	return code
