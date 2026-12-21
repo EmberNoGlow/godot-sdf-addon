@@ -39,3 +39,10 @@ func get_c_function() -> String:
 func get_c_call(var_name: String, index: int) -> String:
 	var mask := (1 if mirror_x else 0) | (2 if mirror_y else 0) | (4 if mirror_z else 0)
 	return "opMirror(%s, %d, mod_data[%d]);" % [var_name, mask, index]
+
+func get_structure_data() -> Variant:
+	return {
+		"mirror_x": mirror_x,
+		"mirror_y": mirror_y,
+		"mirror_z": mirror_z
+	}

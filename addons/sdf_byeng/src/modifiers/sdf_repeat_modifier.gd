@@ -74,3 +74,6 @@ func set_handle_from_ray(handle_id: int, local_from: Vector3, local_dir: Vector3
 	var new_spacing := spacing
 	new_spacing[handle_id] = val
 	spacing = new_spacing
+
+func get_structure_data() -> Variant:
+	return count

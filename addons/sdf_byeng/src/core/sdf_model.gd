@@ -142,7 +142,7 @@ func _get_structure_hash(items: Array[SDFShaderBuilder.Item], global_mods: Array
 func _append_modifier_structure(tokens: Array, mods: Array[SDFModifier]) -> void:
 	for m in mods:
 		tokens.append(m.get_script())
-		tokens.append(m.get_glsl_call("", 0))
+		tokens.append(m.get_structure_data())
 
 
 func _append_items_structure(tokens: Array, items: Array[SDFShaderBuilder.Item]) -> void:
@@ -156,6 +156,7 @@ func _append_items_structure(tokens: Array, items: Array[SDFShaderBuilder.Item])
 			_append_items_structure(tokens, item.children)
 		else:
 			var mat := item.material
+			tokens.append(item.node.get_structure_data())
 			tokens.append(mat.get_instance_id())
 			tokens.append(is_instance_valid(mat.albedo_texture))
 			tokens.append(is_instance_valid(mat.normal_texture))

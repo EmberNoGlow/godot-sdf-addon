@@ -42,3 +42,6 @@ func _project_ray_on_axis(axis: Vector3, local_from: Vector3, local_dir: Vector3
 		local_from, local_from + local_dir * 10000.0
 	)
 	return closest[0].dot(axis)
+
+func get_structure_data() -> Variant:
+	return null
