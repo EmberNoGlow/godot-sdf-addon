@@ -5,7 +5,7 @@ extends Node3D
 enum Operation { UNION = 0, SUBTRACTION = 1, INTERSECTION = 2 }
 
 @export var operation: Operation = Operation.UNION
-@export_range(0.0, 2.0, 0.001) var smoothness: float = 0.2
+@export_range(0.0, 2.0, 0.001) var smoothness: float = 0.0
 @export var material: SDFMaterial
 
 
