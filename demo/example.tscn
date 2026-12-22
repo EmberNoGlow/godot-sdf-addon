@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://dm56i5bcwioos" path="res://addons/sdf_byeng/src/modifiers/sdf_repeat_modifier.gd" id="5_pxw5w"]
 [ext_resource type="Script" uid="uid://bufse44poghr6" path="res://addons/sdf_byeng/src/modifiers/sdf_mirror_modifier.gd" id="7_3id76"]
 [ext_resource type="Script" uid="uid://c5qd3y5tkjx47" path="res://addons/sdf_byeng/src/editor/sdf_bounds_node.gd" id="10_m4nyn"]
+[ext_resource type="Script" uid="uid://ch0vioruk3bbl" path="res://addons/sdf_byeng/src/primitives/circle.gd" id="10_u1h2w"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_csblg"]
 panorama = ExtResource("5_csblg")
@@ -29,46 +30,17 @@ tonemap_exposure = 0.8
 
 [sub_resource type="Compositor" id="Compositor_m4nyn"]
 
-[sub_resource type="Gradient" id="Gradient_m4nyn"]
-offsets = PackedFloat32Array(0.32828283, 0.5050505, 1)
-colors = PackedColorArray(0, 0, 0, 1, 1, 0.7158333, 0.45, 1, 1, 0.45, 0.45, 1)
+[sub_resource type="Gradient" id="Gradient_u1h2w"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.25757575, 0.6111111, 0.64646465)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0.016666412, 1, 0, 0, 0, 1, 1, 1, 1, 1)
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_gtche"]
-noise_type = 2
-frequency = 0.0201
-fractal_type = 0
-cellular_distance_function = 3
-cellular_return_type = 0
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_6sm84"]
+gradient = SubResource("Gradient_u1h2w")
 
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_gwyww"]
-noise = SubResource("FastNoiseLite_gtche")
-color_ramp = SubResource("Gradient_m4nyn")
-seamless = true
-
-[sub_resource type="Gradient" id="Gradient_dkqwn"]
-offsets = PackedFloat32Array(0, 0.28282827, 0.530303, 0.7828283, 1)
-colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_2ixrt"]
-noise_type = 2
-frequency = 0.0201
-fractal_type = 0
-cellular_distance_function = 3
-cellular_return_type = 0
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_m4nyn"]
-noise = SubResource("FastNoiseLite_2ixrt")
-color_ramp = SubResource("Gradient_dkqwn")
-seamless = true
-as_normal_map = true
-
-[sub_resource type="Resource" id="Resource_v0iur"]
+[sub_resource type="Resource" id="Resource_uww5e"]
 script = ExtResource("5_2ixrt")
-albedo_color = Color(1, 1, 1, 1)
-albedo_texture = SubResource("NoiseTexture2D_gwyww")
-normal_texture = SubResource("NoiseTexture2D_m4nyn")
-normal_strength = 3.1499999999999986
-uv_scale = Vector2(0.5, 0.5)
+albedo_texture = SubResource("GradientTexture1D_6sm84")
 metadata/_custom_type_script = "uid://di4togtd0yqru"
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_116f2"]
@@ -93,6 +65,42 @@ normal_texture = SubResource("NoiseTexture2D_dkqwn")
 normal_strength = 0.23000000000000043
 roughness = 0.0
 metallic = 1.0
+metadata/_custom_type_script = "uid://di4togtd0yqru"
+
+[sub_resource type="Gradient" id="Gradient_m4nyn"]
+offsets = PackedFloat32Array(0.32828283, 0.5050505, 0.74747473)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0.7158333, 0.45, 1, 0.45, 0.65166676, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_gtche"]
+noise_type = 2
+frequency = 0.0201
+fractal_type = 0
+cellular_distance_function = 3
+cellular_jitter = 0.22
+cellular_return_type = 0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_gwyww"]
+noise = SubResource("FastNoiseLite_gtche")
+color_ramp = SubResource("Gradient_m4nyn")
+seamless = true
+
+[sub_resource type="Gradient" id="Gradient_dkqwn"]
+offsets = PackedFloat32Array(0, 0.28282827, 0.530303, 0.7828283, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_m4nyn"]
+noise = SubResource("FastNoiseLite_gtche")
+color_ramp = SubResource("Gradient_dkqwn")
+seamless = true
+as_normal_map = true
+
+[sub_resource type="Resource" id="Resource_v0iur"]
+script = ExtResource("5_2ixrt")
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = SubResource("NoiseTexture2D_gwyww")
+normal_texture = SubResource("NoiseTexture2D_m4nyn")
+normal_strength = 3.1499999999999986
+uv_scale = Vector2(0.5, 0.5)
 metadata/_custom_type_script = "uid://di4togtd0yqru"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m4nyn"]
@@ -133,7 +141,7 @@ tracks/1/keys = {
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("../SDFGroup/SDFRepeatModifier:count")
+tracks/2/path = NodePath("../group/SDFRepeatModifier:count")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
@@ -173,7 +181,7 @@ tracks/1/keys = {
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("../SDFGroup/SDFRepeatModifier:count")
+tracks/2/path = NodePath("../group/SDFRepeatModifier:count")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
@@ -203,34 +211,45 @@ transform = Transform3D(0.8832067, 0.34629327, -0.3162704, 0.030634148, 0.630334
 top_level = true
 shadow_enabled = true
 
-[node name="SDFGroup" type="Node3D" parent="." unique_id=288457368]
+[node name="group" type="Node3D" parent="." unique_id=288457368]
 script = ExtResource("3_qrhp8")
 metadata/_custom_type_script = "uid://cjua0g0u1nbvc"
 
-[node name="SDFBox" type="Node3D" parent="SDFGroup" unique_id=1964561978]
+[node name="SDFBox" type="Node3D" parent="group" unique_id=1964561978]
 script = ExtResource("3_74fec")
-material = SubResource("Resource_v0iur")
+material = SubResource("Resource_uww5e")
 metadata/_custom_type_script = "uid://ckesapxa08w2h"
+metadata/_tex_indices = Array[int]([])
 
-[node name="SDFSphere" type="Node3D" parent="SDFGroup" unique_id=1478165885]
+[node name="SDFSphere" type="Node3D" parent="group" unique_id=1478165885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.41772735)
 script = ExtResource("4_csblg")
 radius = 0.329
 operation = 1
-smoothness = 0.008
 material = SubResource("Resource_dkqwn")
 metadata/_custom_type_script = "uid://dwfx2c6xiumot"
+metadata/_tex_indices = Array[int]([])
 
-[node name="SDFRepeatModifier" type="Node3D" parent="SDFGroup" unique_id=463150567]
+[node name="SDFRepeatModifier" type="Node3D" parent="group" unique_id=463150567]
 script = ExtResource("5_pxw5w")
 count = Vector3i(3, 3, 3)
 metadata/_custom_type_script = "uid://dm56i5bcwioos"
 
-[node name="SDFMirrorModifier" type="Node3D" parent="SDFGroup" unique_id=1281861604]
+[node name="SDFMirrorModifier" type="Node3D" parent="group" unique_id=1281861604]
 script = ExtResource("7_3id76")
 mirror_x = false
 offset = Vector3(0, -0.875, 0)
 metadata/_custom_type_script = "uid://bufse44poghr6"
+
+[node name="SDFCircle" type="Node3D" parent="." unique_id=1883701263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5583068, 0)
+script = ExtResource("10_u1h2w")
+radius = 0.21608698
+mod = 1
+offset = 1.9088625
+smoothness = 0.305
+material = SubResource("Resource_v0iur")
+metadata/_custom_type_script = "uid://ch0vioruk3bbl"
 
 [node name="SDFBounds" type="MeshInstance3D" parent="." unique_id=1232097739]
 material_override = SubResource("StandardMaterial3D_m4nyn")
