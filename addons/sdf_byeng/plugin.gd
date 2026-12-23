@@ -2,7 +2,6 @@
 extends EditorPlugin
 
 const GizmoPlugin = preload("res://addons/sdf_byeng/src/editor/sdf_gizmo_plugin.gd")
-const NODE_SCRIPT_SDF_MODEL = preload("res://addons/sdf_byeng/src/core/sdf_model.gd")
 
 var gizmo_plugin: EditorNode3DGizmoPlugin
 var _overlay_root: MarginContainer
@@ -12,15 +11,12 @@ var _current_node: Node
 var _hide_token: int = 0
 
 func _enter_tree() -> void:
-	add_custom_type("SDF Model", "Node3D", NODE_SCRIPT_SDF_MODEL, null)
-
 	gizmo_plugin = GizmoPlugin.new()
 	add_node_3d_gizmo_plugin(gizmo_plugin)
 
 	_setup_viewport_overlay()
 
 func _exit_tree() -> void:
-	remove_custom_type("SDF Model")
 	remove_node_3d_gizmo_plugin(gizmo_plugin)
 	_disconnect_current_node()
 	
@@ -68,12 +64,12 @@ func _setup_viewport_overlay() -> void:
 		viewport_3d.get_parent().add_child(_overlay_root)
 
 func _handles(object: Object) -> bool:
-	return is_instance_of(object, NODE_SCRIPT_SDF_MODEL)
+	return is_instance_of(object, SDFModel)
 
 func _edit(object: Object) -> void:
 	_disconnect_current_node()
 	
-	if is_instance_of(object, NODE_SCRIPT_SDF_MODEL):
+	if is_instance_of(object, SDFModel):
 		_current_node = object
 		_current_node.baking_state_changed.connect(_on_baking_state_changed)
 		if _current_node.is_baking:
@@ -84,7 +80,7 @@ func _edit(object: Object) -> void:
 		_overlay_root.visible = false
 
 func _disconnect_current_node() -> void:
-	if is_instance_of(_current_node, NODE_SCRIPT_SDF_MODEL):
+	if is_instance_of(_current_node, SDFModel):
 		if _current_node.baking_state_changed.is_connected(_on_baking_state_changed):
 			_current_node.baking_state_changed.disconnect(_on_baking_state_changed)
 	_current_node = null
