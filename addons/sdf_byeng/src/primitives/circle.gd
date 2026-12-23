@@ -8,9 +8,6 @@ extends SDF2DPrimitive
 		radius = max(0.05, value)
 		update_gizmos()
 
-func get_type_id() -> int:
-	return 100
-
 func get_size_data() -> Vector4:
 	var d := super.get_size_data()
 	d.x = radius

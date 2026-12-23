@@ -17,8 +17,6 @@ extends SDFPrimitive
 		roundness = maxf(0.0, value)
 		update_gizmos()
 
-func get_type_id() -> int: return 1
-
 func get_size_data() -> Vector4:
 	var min_half: float = min(size.x, min(size.y, size.z)) * 0.5
 	var r: float = min(roundness, min_half - 0.001)

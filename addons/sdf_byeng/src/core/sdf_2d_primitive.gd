@@ -26,9 +26,6 @@ func _validate_property(property: Dictionary) -> void:
 	elif property.name == "offset":
 		property.usage = PROPERTY_USAGE_DEFAULT if mod == 1 else PROPERTY_USAGE_NO_EDITOR
 
-func get_type_id() -> int:
-	return -2
-
 func get_size_data() -> Vector4:
 	return Vector4(0.0, 0.0, 0.0, height if mod == 0 else offset)
 

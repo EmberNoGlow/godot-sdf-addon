@@ -10,13 +10,6 @@ enum Operation { UNION = 0, SUBTRACTION = 1, INTERSECTION = 2 }
 @export_range(0.0, 2.0, 0.001) var smoothness: float = 0.0
 @export var material: SDFMaterial
 
-
-func get_type_id() -> int:
-	# 0-99: Basic 3D
-	# 100-199: Basic 2D
-	# 200-299: Exotic shapes
-	return -1
-
 func get_size_data() -> Vector4:
 	return Vector4.ZERO
 

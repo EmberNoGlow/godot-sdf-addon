@@ -8,8 +8,6 @@ extends SDFPrimitive
 		radius = max(0.05, value)
 		update_gizmos()
 
-func get_type_id() -> int: return 0
-
 func get_size_data() -> Vector4:
 	return Vector4(radius, 0.0, 0.0, 0.0)
 

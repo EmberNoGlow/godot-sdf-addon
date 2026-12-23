@@ -13,9 +13,6 @@ extends SDF2DPrimitive
 		angle = value
 		update_gizmos()
 
-func get_type_id() -> int:
-	return 101
-
 func get_size_data() -> Vector4:
 	var d := super.get_size_data()
 	d.x = size.x

@@ -23,9 +23,6 @@ extends SDFPrimitive
 		bailout = maxf(1.0, value)
 		update_gizmos()
 
-func get_type_id() -> int:
-	return 200
-
 func get_size_data() -> Vector4:
 	return Vector4(scale_factor, power, float(iterations), bailout)
 
