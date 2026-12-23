@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/primitive/sphere.svg")
 @tool
 class_name SDFSphere
 extends SDFPrimitive

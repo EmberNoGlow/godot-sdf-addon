@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/primitive/box.svg")
 @tool
 class_name SDFBox
 extends SDFPrimitive

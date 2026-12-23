@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/node/model.svg")
 @tool
 class_name SDFModel
 extends Node3D

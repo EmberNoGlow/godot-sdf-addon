@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/node/bounds.svg")
 @tool
 class_name SDFBounds
 extends MeshInstance3D

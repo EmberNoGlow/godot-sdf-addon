@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/modifier/twist.svg")
 @tool
 class_name SDFTwistModifier
 extends SDFModifier

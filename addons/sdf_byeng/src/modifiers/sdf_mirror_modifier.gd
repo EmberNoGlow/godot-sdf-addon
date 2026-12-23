@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/modifier/mirror.svg")
 @tool
 class_name SDFMirrorModifier
 extends SDFModifier

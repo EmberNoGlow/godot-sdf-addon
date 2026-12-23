@@ -1,3 +1,5 @@
+@icon("res://addons/sdf_byeng/assets/icons/node/modifier.svg")
+@abstract
 @tool
 class_name SDFModifier
 extends Node3D

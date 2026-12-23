@@ -1,3 +1,5 @@
+@icon("res://addons/sdf_byeng/assets/icons/node/primitive2d.svg")
+@abstract
 @tool
 class_name SDF2DPrimitive
 extends SDFPrimitive
@@ -5,6 +7,7 @@ extends SDFPrimitive
 @export_enum("Extrude", "Revolution") var mod: int = 0:
 	set(value):
 		mod = value
+		notify_property_list_changed()
 		update_gizmos()
 
 @export var height: float = 0.5:
@@ -16,6 +19,12 @@ extends SDFPrimitive
 	set(value):
 		offset = max(0.0, value)
 		update_gizmos()
+
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "height":
+		property.usage = PROPERTY_USAGE_DEFAULT if mod == 0 else PROPERTY_USAGE_NO_EDITOR
+	elif property.name == "offset":
+		property.usage = PROPERTY_USAGE_DEFAULT if mod == 1 else PROPERTY_USAGE_NO_EDITOR
 
 func get_type_id() -> int:
 	return -2

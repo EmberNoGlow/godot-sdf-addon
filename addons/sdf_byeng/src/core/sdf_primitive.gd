@@ -1,3 +1,5 @@
+@icon("res://addons/sdf_byeng/assets/icons/node/primitive.svg")
+@abstract
 @tool
 class_name SDFPrimitive
 extends Node3D
@@ -10,6 +12,9 @@ enum Operation { UNION = 0, SUBTRACTION = 1, INTERSECTION = 2 }
 
 
 func get_type_id() -> int:
+	# 0-99: Basic 3D
+	# 100-199: Basic 2D
+	# 200-299: Exotic shapes
 	return -1
 
 func get_size_data() -> Vector4:

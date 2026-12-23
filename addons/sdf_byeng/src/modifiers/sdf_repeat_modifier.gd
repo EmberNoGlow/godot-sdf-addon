@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/modifier/repeat.svg")
 @tool
 class_name SDFRepeatModifier
 extends SDFModifier

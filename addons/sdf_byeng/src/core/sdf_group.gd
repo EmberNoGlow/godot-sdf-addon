@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/node/group.svg")
 @tool
 class_name SDFGroup
 extends Node3D

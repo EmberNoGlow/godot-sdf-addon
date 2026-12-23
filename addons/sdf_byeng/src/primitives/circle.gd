@@ -1,3 +1,4 @@
+@icon("res://addons/sdf_byeng/assets/icons/primitive2D/circle.svg")
 @tool
 class_name SDFCircle
 extends SDF2DPrimitive
