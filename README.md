@@ -2,7 +2,16 @@
 
 A real-time SDF modeling addon for Godot 4. Create and edit 3D shapes directly in the editor using mathematical functions.
 
-Work in progress. Bugs and missing features are possible. If you find a bug, please report it in [Issues](https://github.com/EmberNoGlow/godot-sdf-addon/issues). Contributions are welcome!
+Work in progress. Bugs and missing features are possible!
+
+| What? | Where? |
+| :--- | :--- |
+| Find a bug? Suggest an improvement? Offer honest criticism? | 👉 [Issues](https://github.com/EmberNoGlow/godot-sdf-addon/issues) |
+| Fixed a bug? Created a new primitive? Want to help with the documentation? | 👉 [Pull Requests](https://github.com/EmberNoGlow/godot-sdf-addon/pulls) |
+| Want to help with the project's development? | 🙏 [Contributing Guide](https://github.com/EmberNoGlow/godot-sdf-addon/blob/main/CONTRIBUTING.md) |
+| Want to see a devlog? | 😄 Head over to [BlueSky](https://bsky.app/profile/embernoglow.bsky.social)! |
+
+Star the repository so that others can find it more easily! ✨
 
 ## Download
 
