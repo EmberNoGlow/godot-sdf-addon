@@ -87,6 +87,31 @@ proc cMemcpy(dest, src: pointer, size: csize_t): pointer {.cdecl.} =
     copyMem(dest, src, size)
   return dest
 
+proc fastAtan(x: cfloat): cfloat {.inline.} =
+  let x2 = x * x
+  return x * (0.9999993329f + x2 * (-0.3332985605f + x2 * (0.1994653599f + x2 * (-0.1390853351f + x2 * (0.0964200441f + x2 * (-0.0559098861f + x2 * (0.0218612288f - x2 * 0.0040540580f)))))))
+
+proc cAtan2f(y, x: cfloat): cfloat {.cdecl.} =
+  const PI = 3.14159265358979323846f
+  const PI_2 = 1.57079632679489661923f
+  if x == 0.0f:
+    if y > 0.0f: return PI_2
+    if y < 0.0f: return -PI_2
+    return 0.0f
+  var a: cfloat
+  if abs(x) >= abs(y):
+    a = fastAtan(y / x)
+    if x < 0.0f:
+      a = if y >= 0.0f: a + PI else: a - PI
+  else:
+    a = fastAtan(x / y)
+    a = (if y > 0.0f: PI_2 else: -PI_2) - a
+  return a
+
+proc cAcosf(x: cfloat): cfloat {.cdecl.} =
+  let clamped = max(-1.0f, min(1.0f, x))
+  return cAtan2f(math.sqrt(1.0f - clamped * clamped), clamped)
+
 proc cSqrtf(x: cfloat): cfloat {.cdecl.} = math.sqrt(x)
 proc cRoundf(x: cfloat): cfloat {.cdecl.} = math.round(x)
 proc cCosf(x: cfloat): cfloat {.cdecl.} = math.cos(x)
@@ -97,6 +122,7 @@ proc cFabsf(x: cfloat): cfloat {.cdecl.} = abs(x)
 proc cFloorf(x: cfloat): cfloat {.cdecl.} = math.floor(x)
 proc cCeilf(x: cfloat): cfloat {.cdecl.} = math.ceil(x)
 proc cPowf(x, y: cfloat): cfloat {.cdecl.} = math.pow(x, y)
+proc cLogf(x: cfloat): cfloat {.cdecl.} = math.ln(x)
 
 proc bindMathSymbols(state: ptr TCCState) =
   template addFn(symName: string, fn: untyped) =
@@ -107,6 +133,9 @@ proc bindMathSymbols(state: ptr TCCState) =
   addFn("roundf", cRoundf)
   addFn("cosf", cCosf)
   addFn("sinf", cSinf)
+  addFn("acosf", cAcosf)
+  addFn("atan2f", cAtan2f)
+  addFn("logf", cLogf)
   addFn("fminf", cFminf)
   addFn("fmaxf", cFmaxf)
   addFn("fabsf", cFabsf)

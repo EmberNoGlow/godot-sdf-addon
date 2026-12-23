@@ -46,7 +46,21 @@ runtime-headers:
 	cp $(TCC_SRC)/include/tccdefs.h $(RUNTIME_DIR)/include/
 	printf '#ifndef _STDBOOL_H\n#define _STDBOOL_H\n#define bool _Bool\n#define true 1\n#define false 0\n#endif\n' > $(RUNTIME_DIR)/include/stdbool.h
 	printf '#ifndef _STDDEF_H\n#define _STDDEF_H\ntypedef __SIZE_TYPE__ size_t;\ntypedef __PTRDIFF_TYPE__ ptrdiff_t;\n#define NULL ((void*)0)\n#endif\n' > $(RUNTIME_DIR)/include/stddef.h
-	printf '#ifndef _SDF_MATH_H\n#define _SDF_MATH_H\nfloat sqrtf(float x);\nfloat roundf(float x);\nfloat cosf(float x);\nfloat sinf(float x);\nfloat fminf(float a, float b);\nfloat fmaxf(float a, float b);\nfloat fabsf(float x);\nfloat floorf(float x);\nfloat ceilf(float x);\nfloat powf(float x, float y);\n#endif\n' > $(RUNTIME_DIR)/include/math.h
+	printf '#ifndef _SDF_MATH_H\n#define _SDF_MATH_H\n\
+	float sqrtf(float x);\n\
+	float roundf(float x);\n\
+	float cosf(float x);\n\
+	float sinf(float x);\n\
+	float acosf(float x);\n\
+	float atan2f(float y, float x);\n\
+	float logf(float x);\n\
+	float fminf(float a, float b);\n\
+	float fmaxf(float a, float b);\n\
+	float fabsf(float x);\n\
+	float floorf(float x);\n\
+	float ceilf(float x);\n\
+	float powf(float x, float y);\n\
+	#endif\n' > $(RUNTIME_DIR)/include/math.h
 
 tinycc-linux: runtime-headers
 	@echo "==> Building TinyCC for Linux"
