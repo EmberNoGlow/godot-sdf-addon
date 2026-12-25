@@ -13,6 +13,11 @@ extends Node3D
 @export_range(0.000001, 0.1, 0.000001) var gradient_epsilon: float = 0.0001
 @export_range(0.0000001, 0.01, 0.0000001) var qef_regularization: float = 0.000001
 
+@export_category("Adaptive Topology")
+@export var adaptive := true
+@export var max_depth: int = 6
+@export_range(0.0000001, 0.01, 0.0000001) var error_threshold: float = 0.000001
+
 @export_category("Elastic Relaxation")
 @export_range(0, 64, 1) var elastic_iterations: int = 8
 @export_range(0.0, 1.0, 0.01) var elastic_relaxation: float = 0.25
@@ -483,15 +488,18 @@ func export_c_file() -> void:
 
 	buffers.set_bounds(bake_bounds)
 	buffers.save_to_file(export_res_dir + "/generated.json", {
-		"resolution": resolution,
-		"bisection_iterations": bisection_iterations,
-		"gradient_epsilon": gradient_epsilon,
-		"qef_regularization": qef_regularization,
-		"elastic_iterations": elastic_iterations,
-		"elastic_relaxation": elastic_relaxation,
-		"projection_iterations": projection_iterations,
-		"feature_cos": feature_cos,
-		"feature_scale": feature_scale
+		"resolution":               resolution,
+		"bisection_iterations":     bisection_iterations,
+		"gradient_epsilon":         gradient_epsilon,
+		"qef_regularization":       qef_regularization,
+		"elastic_iterations":       elastic_iterations,
+		"elastic_relaxation":       elastic_relaxation,
+		"projection_iterations":    projection_iterations,
+		"feature_cos":              feature_cos,
+		"feature_scale":            feature_scale,
+		"adaptive":                 adaptive,
+		"max_depth":                max_depth,
+		"error_threshold":          error_threshold,
 	})
 
 func bake_sdf_mesh() -> void:

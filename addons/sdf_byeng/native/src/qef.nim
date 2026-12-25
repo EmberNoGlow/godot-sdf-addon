@@ -76,6 +76,15 @@ proc addSample*(
   qef.btb += d*d
   inc qef.sampleCount
 
+proc merge*(qef: var QEF, other: QEF) =
+  for i in 0..2:
+    for j in 0..2:
+      qef.ata.m[i][j] += other.ata.m[i][j]
+    qef.atb[i] += other.atb[i]
+    qef.massSum[i] += other.massSum[i]
+  qef.btb += other.btb
+  qef.sampleCount += other.sampleCount
+
 proc jacobiEigen(
   input: Mat3,
   eigenvalues: var array[3, float64],

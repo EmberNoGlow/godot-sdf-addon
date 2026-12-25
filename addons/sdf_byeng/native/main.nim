@@ -1,11 +1,8 @@
 import src/math3d
-import src/sdf
-import src/gradients
-import src/hermite
-import src/qef
-import src/mesh
 import src/contouring
+import src/adaptive_contouring
 import src/obj_export
+import src/decimate
 import src/elastic
 
 import src/runtime_c
@@ -89,7 +86,7 @@ proc loadSettings(path: string, worldBounds: tuple[minBounds: Vec3, maxBounds: V
       qefRegularization: 0.000001
     )
     result.elastic = ElasticSettings(
-      iterations: 8,
+      iterations: 0,
       relaxation: 0.25'f32,
       gradientEpsilon: 0.0001'f32,
       projectionIterations: 2,
@@ -177,15 +174,10 @@ when isMainModule:
   echo "       GODOT SDF -> NIM ENGINE"
   echo "======================================"
 
-  echo "\n[1/5] Loading generated C..."
-
   let source = readFile(C_PATH)
   sdfContext = loadSDF(source, RUNTIME_DIR)
 
   try:
-
-    echo "[2/5] Loading Godot parameters..."
-
     loadParameters(sdfContext, JSON_PATH)
 
     sdfBounds = loadBounds(JSON_PATH)
@@ -196,37 +188,28 @@ when isMainModule:
     echo "Groups: ", sdfContext.grpTransforms.len div 16
     echo "Modifiers: ", sdfContext.modTransforms.len div 16
 
-    # DUAL CONTOURING SETTINGS
-
     let worldBounds = calculateWorldBounds(sdfBounds)
 
     let (settings, elasticSettings) = loadSettings(JSON_PATH, worldBounds)
 
-    # DUAL CONTOURING
+    let (adaptiveEnabled, adaptiveSettings) =
+      loadAdaptiveSettings(JSON_PATH, settings)
 
-    echo "\n[3/5] Generating Dual Contouring mesh..."
+    var generatedMesh =
+      if adaptiveEnabled:
+        buildAdaptiveDualContour(sceneSdf, adaptiveSettings)
+      else:
+        buildDualContour(sceneSdf, settings)
 
-    var generatedMesh = buildDualContour(
-      sceneSdf,
-      settings
-    )
-
-    echo "Vertices: ", generatedMesh.vertexCount
-    echo "Triangles: ", generatedMesh.triangleCount
-
-    # ELASTIC RELAXATION
-
-    echo "\n[4/5] Running Elastic Relaxation..."
+    let voxelSize = length(worldBounds.maxBounds - worldBounds.minBounds) / float32(settings.resolution)
+    let maxDecimateError = float64(voxelSize * voxelSize) * 0.01
+    decimateMesh(generatedMesh, maxDecimateError)
 
     relaxMesh(
       generatedMesh,
       sceneSdf,
       elasticSettings
     )
-
-    # EXPORT
-
-    echo "\n[5/5] Exporting OBJ..."
 
     exportOBJ(
       generatedMesh,
