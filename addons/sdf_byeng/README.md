@@ -2,6 +2,8 @@
 
 A real-time SDF modeling addon for Godot 4. Create and edit 3D shapes directly in the editor using mathematical functions.
 
+https://github.com/user-attachments/assets/f1ecf30e-d954-404d-82e5-c785d49839a3
+
 Work in progress. Bugs and missing features are possible!
 
 | What? | Where? |
