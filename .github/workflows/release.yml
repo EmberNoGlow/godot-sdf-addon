@@ -1,0 +1,56 @@
+name: Build Plugin
+
+on:
+  push:
+    branches: [ main ]
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential mingw-w64 zip
+
+      - name: Setup Nim
+        uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: '2.2.0'
+
+      - name: Build Linux binaries
+        run: make
+
+      - name: Build Windows binaries
+        run: make windows
+
+      - name: Package archives
+        run: |
+          VERSION=${{ github.ref_name }}
+          zip -r "sdf_byeng_addon_${VERSION}.zip" addons/sdf_byeng
+          zip -r "sdf_byeng_demo_full_${VERSION}.zip" . -x "*.git*" "*.zip"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdf_byeng_builds_${{ github.ref_name }}
+          path: "*.zip"
+          retention-days: 14
+
+      - name: Attach files to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "*.zip"
