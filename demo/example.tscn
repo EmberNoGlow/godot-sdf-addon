@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://esdx33psh4ld" path="res://demo/assets/sunflowers_puresky_4k.hdr" id="5_csblg"]
 [ext_resource type="Script" uid="uid://dm56i5bcwioos" path="res://addons/sdf_byeng/src/modifiers/sdf_repeat_modifier.gd" id="5_pxw5w"]
 [ext_resource type="Script" uid="uid://bufse44poghr6" path="res://addons/sdf_byeng/src/modifiers/sdf_mirror_modifier.gd" id="7_3id76"]
+[ext_resource type="Script" uid="uid://du4avxrtymbu5" path="res://addons/sdf_byeng/src/primitives/fractals/mandelbulb.gd" id="9_2ee8p"]
 [ext_resource type="Script" uid="uid://c5qd3y5tkjx47" path="res://addons/sdf_byeng/src/editor/sdf_bounds_node.gd" id="10_m4nyn"]
 [ext_resource type="Script" uid="uid://ch0vioruk3bbl" path="res://addons/sdf_byeng/src/primitives/circle.gd" id="10_u1h2w"]
 
@@ -147,13 +148,145 @@ tracks/2/loop_wrap = true
 tracks/2/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
-"update": 1,
+"update": 0,
 "values": [Vector3i(3, 3, 3)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("../group/SDFBox:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("../group/SDFSphere:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0.41772735)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("../group/SDFSphere:smoothness")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("../SDFCircle:smoothness")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.305]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("../SDFCircle:radius")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.21608698]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("../SDFCircle:offset")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.9088625]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("../SDFMandelbulb:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("../SDFMandelbulb:position")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.26373047)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("../SDFMandelbulb:scale_factor")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.1]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("../SDFMandelbulb:smoothness")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("../SDFMandelbulb:power")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [8.0]
 }
 
 [sub_resource type="Animation" id="Animation_m4nyn"]
 resource_name = "movie"
-length = 6.0
+length = 12.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -161,10 +294,10 @@ tracks/0/path = NodePath("Camera3D:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 1.3533335, 2.3200002, 3.1992762, 5.4533334, 5.9666667),
-"transitions": PackedFloat32Array(0.2332583, 0.22531219, 0.2253126, 1.6817936, 1, 1),
+"times": PackedFloat32Array(0, 1.3533335, 2.3200002, 3.8792758, 6.133333, 6.6466665, 7.9709377, 9.666667, 10.533334),
+"transitions": PackedFloat32Array(0.2332583, 0.22531219, 0.2253126, 1.6817936, 1, 3.2490108, 1.0352672, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 2.5), Vector3(0, 2.88, 6.982), Vector3(2.0391693, 1.3320857, 5.993446), Vector3(-3.5442486, -1.7311363, 5.2977767), Vector3(-0.94515955, 0.48688918, 1.5294394), Vector3(-0.09291281, 0.082504615, 0.44669628)]
+"values": [Vector3(0, 0, 2.5), Vector3(0, 2.88, 6.982), Vector3(2.0391693, 1.3320857, 5.993446), Vector3(-3.5442486, -1.7311363, 5.2977767), Vector3(-0.945, 0.092, 1.529), Vector3(-0.09291281, 0.082504615, 0.44669628), Vector3(-0.42304218, 0.37565255, 2.0338569), Vector3(-0.42304218, 0.37565255, 2.0338569), Vector3(-0.063369825, -0.012144506, 0.2322703)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -173,10 +306,10 @@ tracks/1/path = NodePath("Camera3D:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 1.3533335, 2.3200002, 3.1992762, 4.726667, 5.9666667),
-"transitions": PackedFloat32Array(0.5176321, 0.5358866, 0.26794347, 12.125733, 1, 1),
+"times": PackedFloat32Array(0, 1.3533335, 2.3200002, 3.8792758, 6.1666665, 6.6466665, 7.9709377, 9.666667, 10.533334),
+"transitions": PackedFloat32Array(0.5176321, 0.5358866, 0.26794347, 12.125733, 1, 3.0314333, 1.1095715, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0), Vector3(-0.3926991, 0, 0), Vector3(-0.2792524, 0.31852248, 0), Vector3(0.35342935, -0.6544988, 0), Vector3(-0.18325943, -0.58032185, 0), Vector3(-0.1788961, -0.20507589, 0)]
+"values": [Vector3(0, 0, 0), Vector3(-0.3926991, 0, 0), Vector3(-0.2792524, 0.31852248, 0), Vector3(0.35342935, -0.6544988, 0), Vector3(-0.18325943, -0.58032185, 0), Vector3(-0.1788961, -0.20507589, 0), Vector3(-0.1788961, -0.20507592, 0), Vector3(-0.1788961, -0.20507592, 0), Vector3(0.113446906, -0.08726616, 0)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -185,10 +318,142 @@ tracks/2/path = NodePath("../group/SDFRepeatModifier:count")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 3.226667, 3.42, 3.686667, 3.92, 4.1533337, 4.386667, 4.586667, 4.82),
+"times": PackedFloat32Array(0, 3.9066665, 4.0999994, 4.366667, 4.5999994, 4.833333, 5.0666666, 5.2666664, 5.5),
 "transitions": PackedFloat32Array(1, 78.79325, 1, 1, 1, 1, 1, 1, 1),
-"update": 1,
+"update": 0,
 "values": [Vector3i(3, 3, 3), Vector3i(3, 3, 3), Vector3i(5, 3, 3), Vector3i(5, 2, 3), Vector3i(4, 2, 3), Vector3i(4, 1, 3), Vector3i(3, 1, 3), Vector3i(2, 1, 2), Vector3i(1, 1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("../group/SDFBox:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(1.4, 2.1333334),
+"transitions": PackedFloat32Array(1, 0.088388346),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 4.712389)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("../group/SDFSphere:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(2.79, 3.8333333, 6.19, 6.48),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0.41772735), Vector3(0.105, 0.075, -0.212), Vector3(0.105, 0.075, -0.21200001), Vector3(0, 0, 0.41772735)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("../group/SDFSphere:smoothness")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(2.79, 3.8333333, 6.19, 6.49),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.36, 0.36, 0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("../SDFCircle:smoothness")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(1.3, 2.13, 2.5333333),
+"transitions": PackedFloat32Array(1, 1.2745603, 1),
+"update": 0,
+"values": [0.305, 2.0, 0.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("../SDFCircle:radius")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(5.62, 6.05),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.21608698, 0.05]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("../SDFCircle:offset")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(5.62, 6.04),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.9088625, 0.0]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("../SDFMandelbulb:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 7.3133335, 7.3833337),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, false, true]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("../SDFMandelbulb:position")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(7.1633334, 8.273334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.26373047), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("../SDFMandelbulb:scale_factor")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(7.1633334, 8.273334),
+"transitions": PackedFloat32Array(1, 0.32987702),
+"update": 0,
+"values": [0.1, 1.16]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("../SDFMandelbulb:smoothness")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(7.2733335, 7.6533337),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.245]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("../SDFMandelbulb:power")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(8.174272, 9.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [8.0, 0.925]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_dkqwn"]
@@ -200,6 +465,7 @@ _data = {
 [node name="SDF Model" type="Node3D" unique_id=106236416 node_paths=PackedStringArray("bake_bounds")]
 script = ExtResource("1_0lxdi")
 bake_bounds = NodePath("SDFBounds")
+elastic_relaxation = 0.04
 metadata/_custom_type_script = "uid://5l2bji52f2v6"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1045500052]
@@ -250,6 +516,13 @@ offset = 1.9088625
 smoothness = 0.305
 material = SubResource("Resource_v0iur")
 metadata/_custom_type_script = "uid://ch0vioruk3bbl"
+
+[node name="SDFMandelbulb" type="Node3D" parent="." unique_id=1342704545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.26373047)
+visible = false
+script = ExtResource("9_2ee8p")
+scale_factor = 0.1
+metadata/_custom_type_script = "uid://du4avxrtymbu5"
 
 [node name="SDFBounds" type="MeshInstance3D" parent="." unique_id=1232097739]
 material_override = SubResource("StandardMaterial3D_m4nyn")
