@@ -20,11 +20,15 @@ extends Node3D
 
 @export_category("Elastic Relaxation")
 @export_range(0, 64, 1) var elastic_iterations: int = 8
-@export_range(0.0, 1.0, 0.01) var elastic_relaxation: float = 0.25
+@export_range(0.0, 1.0, 0.01) var elastic_relaxation: float = 0.05
 @export_range(0, 16, 1) var projection_iterations: int = 2
 @export_range(0.0, 1.0, 0.01) var feature_cos: float = 0.75
 @export_range(0.0, 1.0, 0.005) var feature_scale: float = 0.05
 
+@export_category("Decimate")
+@export var decimate_enabled: bool = true
+@export_range(0.0001, 0.5, 0.0001) var decimate_error_factor: float = 0.01
+@export_range(0.0, 180.0, 1.0) var normals_crease_angle: float = 45.0
 
 @export_group("Debug Tools")
 @export_tool_button("Export C", "Save") var export_c = export_c_file
@@ -500,6 +504,9 @@ func export_c_file() -> void:
 		"adaptive":                 adaptive,
 		"max_depth":                max_depth,
 		"error_threshold":          error_threshold,
+		"decimate_enabled":         decimate_enabled,
+		"decimate_error_factor":    decimate_error_factor,
+		"normals_crease_angle":     normals_crease_angle
 	})
 
 func bake_sdf_mesh() -> void:

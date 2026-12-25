@@ -1,4 +1,5 @@
 import src/math3d
+import src/mesh
 import src/contouring
 import src/adaptive_contouring
 import src/obj_export
@@ -8,13 +9,16 @@ import src/elastic
 import src/runtime_c
 import std/[json, os]
 
-# GODOT SDF RUNTIME
-
 type
   SDFBounds* = object
     transform*: array[16, cfloat]
     size*: Vec3
     enabled*: bool
+
+  PostProcessSettings* = object
+    decimateEnabled*: bool
+    decimateErrorFactor*: float64
+    normalsCreaseAngle*: float32
 
 proc getAddonDir(): string =
   getAppDir().parentDir()
@@ -31,11 +35,7 @@ let
 var sdfContext: SDFContext
 var sdfBounds: SDFBounds
 
-# LOAD GODOT PARAMETERS
-
-proc loadParameters(ctx: SDFContext, path: string) =
-  let root = parseFile(path)
-
+proc loadParameters(ctx: SDFContext, root: JsonNode) =
   proc readFloats(key: string): seq[cfloat] =
     if not root.hasKey(key):
       raise newException(IOError, "Missing JSON field: " & key)
@@ -54,8 +54,7 @@ proc loadParameters(ctx: SDFContext, path: string) =
   ctx.modInvTransforms = readFloats("mod_inv_transforms")
   ctx.modTransforms = readFloats("mod_transforms")
 
-proc loadBounds(path: string): SDFBounds =
-  let root = parseFile(path)
+proc loadBounds(root: JsonNode): SDFBounds =
   let bounds = root["bounds"]
 
   result.enabled = bounds["enabled"].getBool()
@@ -72,8 +71,10 @@ proc loadBounds(path: string): SDFBounds =
     size[2].getFloat().float32
   )
 
-proc loadSettings(path: string, worldBounds: tuple[minBounds: Vec3, maxBounds: Vec3]): tuple[dc: DCSettings, elastic: ElasticSettings] =
-  let root = parseFile(path)
+proc loadSettings(
+  root: JsonNode,
+  worldBounds: tuple[minBounds: Vec3, maxBounds: Vec3]
+): tuple[dc: DCSettings, elastic: ElasticSettings, post: PostProcessSettings] =
   let cfg = root.getOrDefault("settings")
 
   if cfg.isNil:
@@ -86,12 +87,17 @@ proc loadSettings(path: string, worldBounds: tuple[minBounds: Vec3, maxBounds: V
       qefRegularization: 0.000001
     )
     result.elastic = ElasticSettings(
-      iterations: 0,
+      iterations: 8,
       relaxation: 0.25'f32,
       gradientEpsilon: 0.0001'f32,
       projectionIterations: 2,
       featureCos: 0.75'f32,
       featureScale: 0.05'f32
+    )
+    result.post = PostProcessSettings(
+      decimateEnabled: true,
+      decimateErrorFactor: 0.01,
+      normalsCreaseAngle: 45.0'f32
     )
     return
 
@@ -113,8 +119,11 @@ proc loadSettings(path: string, worldBounds: tuple[minBounds: Vec3, maxBounds: V
     featureScale: cfg{"feature_scale"}.getFloat(0.05).float32
   )
 
-
-# GODOT SDF -> NIM SDF CALLBACK
+  result.post = PostProcessSettings(
+    decimateEnabled: cfg{"decimate_enabled"}.getBool(true),
+    decimateErrorFactor: cfg{"decimate_error_factor"}.getFloat(0.01),
+    normalsCreaseAngle: cfg{"normals_crease_angle"}.getFloat(45.0).float32
+  )
 
 proc sceneSdf*(p: Vec3): float32 =
   let hit = sdfContext.evaluate([
@@ -124,9 +133,6 @@ proc sceneSdf*(p: Vec3): float32 =
   ])
 
   hit.dist
-
-
-# MAIN
 
 proc calculateWorldBounds(bounds: SDFBounds): tuple[
   minBounds: Vec3,
@@ -178,22 +184,50 @@ when isMainModule:
   sdfContext = loadSDF(source, RUNTIME_DIR)
 
   try:
-    loadParameters(sdfContext, JSON_PATH)
+    let root = parseFile(JSON_PATH)
 
-    sdfBounds = loadBounds(JSON_PATH)
+    loadParameters(sdfContext, root)
 
-    echo "Bounds enabled: ", sdfBounds.enabled
-    echo "Bounds size: ", sdfBounds.size
-    echo "Primitives: ", sdfContext.data.len div 4
-    echo "Groups: ", sdfContext.grpTransforms.len div 16
-    echo "Modifiers: ", sdfContext.modTransforms.len div 16
+    sdfBounds = loadBounds(root)
 
     let worldBounds = calculateWorldBounds(sdfBounds)
 
-    let (settings, elasticSettings) = loadSettings(JSON_PATH, worldBounds)
+    let (settings, elasticSettings, postSettings) = loadSettings(root, worldBounds)
 
     let (adaptiveEnabled, adaptiveSettings) =
       loadAdaptiveSettings(JSON_PATH, settings)
+
+    echo "[SCENE]"
+    echo "  Bounds enabled: ", sdfBounds.enabled
+    echo "  Bounds size: ", sdfBounds.size
+    echo "  World min: ", worldBounds.minBounds
+    echo "  World max: ", worldBounds.maxBounds
+    echo "  Primitives: ", sdfContext.data.len div 4
+    echo "  Groups: ", sdfContext.grpTransforms.len div 16
+    echo "  Modifiers: ", sdfContext.modTransforms.len div 16
+
+    echo "[DUAL CONTOURING]"
+    echo "  Resolution: ", settings.resolution
+    echo "  Bisection iterations: ", settings.bisectionIterations
+    echo "  Gradient epsilon: ", settings.gradientEpsilon
+    echo "  QEF regularization: ", settings.qefRegularization
+
+    echo "[ADAPTIVE TOPOLOGY]"
+    echo "  Enabled: ", adaptiveEnabled
+    echo "  Max depth: ", adaptiveSettings.maxDepth
+    echo "  Error threshold: ", adaptiveSettings.errorThreshold
+
+    echo "[ELASTIC RELAXATION]"
+    echo "  Iterations: ", elasticSettings.iterations
+    echo "  Relaxation: ", elasticSettings.relaxation
+    echo "  Projection iterations: ", elasticSettings.projectionIterations
+    echo "  Feature cos: ", elasticSettings.featureCos
+    echo "  Feature scale: ", elasticSettings.featureScale
+
+    echo "[DECIMATE]"
+    echo "  Decimate enabled: ", postSettings.decimateEnabled
+    echo "  Decimate error factor: ", postSettings.decimateErrorFactor
+    echo "  Normals crease angle: ", postSettings.normalsCreaseAngle
 
     var generatedMesh =
       if adaptiveEnabled:
@@ -201,26 +235,35 @@ when isMainModule:
       else:
         buildDualContour(sceneSdf, settings)
 
-    let voxelSize = length(worldBounds.maxBounds - worldBounds.minBounds) / float32(settings.resolution)
-    let maxDecimateError = float64(voxelSize * voxelSize) * 0.01
-    decimateMesh(generatedMesh, maxDecimateError)
+    echo "[MESH STATS]"
+    echo "  Generated: ", generatedMesh.positions.len, " verts, ", generatedMesh.indices.len div 3, " tris"
 
-    relaxMesh(
-      generatedMesh,
-      sceneSdf,
-      elasticSettings
-    )
+    if elasticSettings.iterations > 0:
+      relaxMesh(
+        generatedMesh,
+        sceneSdf,
+        elasticSettings
+      )
+      echo "  After relax: ", generatedMesh.positions.len, " verts, ", generatedMesh.indices.len div 3, " tris"
+
+    if postSettings.decimateEnabled:
+      let voxelSize = length(worldBounds.maxBounds - worldBounds.minBounds) / float32(settings.resolution)
+      let maxDecimateError = float64(voxelSize * voxelSize) * postSettings.decimateErrorFactor
+      echo "  Voxel size: ", voxelSize, ", max decimate error: ", maxDecimateError
+      decimateMesh(generatedMesh, maxDecimateError)
+      echo "  After decimate: ", generatedMesh.positions.len, " verts, ", generatedMesh.indices.len div 3, " tris"
+
+    computeMeshNormals(generatedMesh, postSettings.normalsCreaseAngle)
+    echo "  After normals split: ", generatedMesh.positions.len, " verts, ", generatedMesh.indices.len div 3, " tris"
 
     exportOBJ(
       generatedMesh,
       OUT_OBJ_PATH
     )
 
-    echo "\n======================================"
+    echo "======================================"
     echo "          EXPORT COMPLETE"
     echo "======================================"
-
-    echo "Output: exported.obj"
 
   finally:
     destroy(sdfContext)
